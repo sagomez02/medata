@@ -1,0 +1,860 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pasajeros perdidos Metro Medellín</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{
+  /* Diseño: respuesta principal arriba, pasos del modelo con gráfico fijo, tres tarjetas, dos filas de gráficos, tabla y resumen */
+  --bg:#f2f5fa; --panel:#ffffff; --panel2:#f6f8fc; --ink:#14202f; --ink2:#566274;
+  --line:#e3e8f0; --axis:#c2cad6; --border:rgba(20,32,47,.12);
+  --accent:#1b64be; --accent-soft:rgba(37,125,224,.10); --bad:#dc3c3d; --ok:#006c10;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --s8:#ec4647;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Space Grotesk','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1319; --panel:#171c24; --panel2:#1c222b; --ink:#eaeef4; --ink2:#9ba5b4;
+    --line:#262d38; --axis:#3d4654; --border:rgba(255,255,255,.10);
+    --accent:#2f7fd8; --accent-soft:rgba(51,140,237,.16); --ok:#53c556;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1319; --panel:#171c24; --panel2:#1c222b; --ink:#eaeef4; --ink2:#9ba5b4;
+  --line:#262d38; --axis:#3d4654; --border:rgba(255,255,255,.10);
+  --accent:#2f7fd8; --accent-soft:rgba(51,140,237,.16); --ok:#53c556;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;
+  padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--font-head);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(1.55rem,3.6vw,2.25rem);line-height:1.15;font-weight:700}
+h2{font-size:1.25rem;font-weight:700}
+h3{font-size:1rem;font-weight:700}
+p{margin:0}
+.eyebrow{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--ink2);font-weight:600}
+.muted{color:var(--ink2)}
+.small{font-size:.82rem}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px;min-width:0}
+.num{font-variant-numeric:tabular-nums}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.hero-main{display:flex;flex-direction:column;gap:12px;justify-content:center;padding:6px 4px}
+.hero-answer{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.big{font-family:var(--font-head);font-weight:700;font-size:clamp(2.4rem,7vw,3.6rem);line-height:1;letter-spacing:-.02em}
+.big small{font-size:.38em;font-weight:500;color:var(--ink2);letter-spacing:0;margin-left:.3em}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kv div{background:var(--panel2);border-radius:8px;padding:10px 12px;min-width:0}
+.kv b{display:block;font-family:var(--font-head);font-size:1.15rem}
+.kv span{font-size:.78rem;color:var(--ink2)}
+
+/* Controles */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip,select,button.chip{font:inherit;font-size:.85rem;color:var(--ink);background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+select{padding-right:6px}
+:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+label.ctl{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--ink2)}
+
+/* Modelo */
+.model-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"steps chart";gap:20px;align-items:start}
+.steps{grid-area:steps;display:flex;flex-direction:column;gap:8px;min-width:0}
+.chartpanel{grid-area:chart;position:sticky;top:16px;display:flex;flex-direction:column;gap:10px}
+.step{background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.step-head{all:unset;box-sizing:border-box;width:100%;display:flex;gap:12px;align-items:center;padding:12px 14px;cursor:pointer}
+.step-head:focus-visible{outline:2px solid var(--s1);outline-offset:-2px}
+.step-n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.step[data-open="true"] .step-n{background:var(--accent);color:#fff}
+.step-title{font-weight:600;flex:1;min-width:0}
+.step-body{padding:0 14px 14px 52px;display:flex;flex-direction:column;gap:10px;font-size:.92rem}
+.step-body[hidden]{display:none}
+.step-body th,.step-body td{padding:7px 5px}
+#tCheck td:first-child{white-space:normal}
+.mini-bars{display:flex;flex-direction:column;gap:3px}
+.mini-bars div{display:grid;grid-template-columns:34px minmax(0,1fr) 52px;gap:8px;align-items:center;font-size:.78rem}
+.mini-bars i{display:block;height:8px;border-radius:0 3px 3px 0;background:var(--s1)}
+table{border-collapse:collapse;width:100%;font-size:.84rem}
+th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--ink2);font-size:.76rem;vertical-align:bottom;white-space:normal}
+tr.sel td{background:var(--accent-soft)}
+tfoot td{font-weight:600}
+.tablewrap{overflow-x:auto}
+.ok{color:var(--ok);font-weight:600}
+.radio{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--border);border-radius:8px;cursor:pointer;background:var(--panel2)}
+.radio input{margin-top:3px;accent-color:var(--accent)}
+.radio[data-on="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.tag{display:inline-block;font-size:.7rem;font-weight:600;padding:1px 6px;border-radius:5px;background:var(--accent-soft);color:var(--accent);margin-left:6px}
+.legend-note{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--ink2)}
+.legend-note i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:.85rem}
+
+/* Tarjetas */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card .stat{font-family:var(--font-head);font-weight:700;font-size:2rem;line-height:1.05}
+.card p{font-size:.9rem}
+.card a{color:var(--accent);font-size:.84rem;font-weight:600;text-decoration:none;margin-top:auto}
+.card a:hover{text-decoration:underline}
+
+/* Filas de gráficos */
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.chart-box{position:relative;height:320px}
+.chart-box.tall{height:360px}
+.panel-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px}
+.panel-head > div:first-child{min-width:0;flex:1 1 200px}
+
+.summary ul{margin:8px 0 0;padding-left:1.1rem;display:flex;flex-direction:column;gap:6px}
+footer{font-size:.8rem;color:var(--ink2);display:flex;flex-direction:column;gap:4px}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-head);font-weight:700;font-size:1.2rem;letter-spacing:-.01em}
+.brand svg{flex:none}
+.data-panel{display:flex;flex-direction:column;gap:12px}
+.dp-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px;align-items:end}
+.dp-col{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;min-width:0}
+#drop{border:1px dashed var(--axis);border-radius:10px;padding:12px;align-items:center;background:var(--panel2)}
+#drop[data-over="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.btn{font:inherit;font-size:.88rem;font-weight:600;color:#fff;background:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:8px 14px;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.linkbtn{all:unset;color:var(--accent);font-weight:600;cursor:pointer;text-decoration:underline}
+.linkbtn[hidden]{display:none}
+.linkbtn:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+input[type=url]{font:inherit;font-size:.88rem;color:var(--ink);background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+#urlForm label{flex:1 1 220px;min-width:0}
+#dataStatus{min-height:1.2em}
+#dataStatus.ok{color:var(--ok);font-weight:600}
+#dataStatus.err{color:var(--bad);font-weight:600}
+#dataStatus a,.data-panel a{color:var(--accent);font-weight:600}
+@media (max-width:900px){
+  .dp-row{grid-template-columns:minmax(0,1fr)}
+  .hero,.model-grid,.cards,.row2{grid-template-columns:minmax(0,1fr)}
+  .model-grid{grid-template-areas:"chart" "steps"}
+  .chartpanel{position:static}
+}
+@media (max-width:520px){
+  .step-body{padding-left:14px}
+  .chart-box{height:280px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+
+<header class="topbar">
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 30 30" role="img" aria-label="Logo de Startup Medata"><rect width="30" height="30" rx="8" fill="var(--accent)"/><rect x="6" y="15" width="5" height="9" rx="1.5" fill="#fff"/><rect x="12.5" y="10" width="5" height="14" rx="1.5" fill="#fff"/><rect x="19" y="5.5" width="5" height="18.5" rx="1.5" fill="#fff"/></svg>
+    <span>Startup Medata</span>
+  </div>
+  <span class="muted small">Análisis de datos · Metro de Medellín</span>
+</header>
+
+<section class="panel data-panel" aria-labelledby="h-datos">
+  <div>
+    <h2 id="h-datos">Tus datos</h2>
+    <p class="muted small" id="srcLabel"></p>
+  </div>
+  <div class="dp-row">
+    <div class="dp-col" id="drop">
+      <input type="file" id="fileIn" accept=".csv,.xlsx,.xls,text/csv" hidden>
+      <button type="button" class="btn" id="btnFile">Subir archivo CSV o Excel</button>
+      <span class="muted small">o suéltalo aquí</span>
+    </div>
+    <form class="dp-col" id="urlForm" novalidate>
+      <label class="ctl">Enlace de Google Sheets
+        <input type="url" id="urlIn" placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off">
+      </label>
+      <button type="submit" class="btn">Preparar enlace</button>
+    </form>
+  </div>
+  <p class="small" id="dataStatus" role="status" aria-live="polite"></p>
+  <p class="muted small">El archivo necesita las columnas fecha, anio, mes, linea, tipo y pasajeros, con la Línea A de enero de 2011 a diciembre de 2020. <button type="button" class="linkbtn" id="btnExample" hidden>Volver al archivo de ejemplo</button></p>
+</section>
+
+<section class="hero" aria-labelledby="titulo">
+  <div class="hero-main">
+    <span class="eyebrow">Metro de Medellín · pasajeros por mes, 2011–2020</span>
+    <h1 id="titulo">¿Cuántos pasajeros perdió el Metro por la pandemia y cuánto tardará en recuperarse?</h1>
+    <p class="muted">Para responderlo se estima cuántos pasajeros habría tenido la Línea A en 2020 sin pandemia, usando solo datos de 2011 a 2019, y se compara con lo que realmente pasó.</p>
+  </div>
+  <div class="hero-answer" aria-live="polite">
+    <div>
+      <div class="eyebrow">Pasajeros perdidos por la Línea A en 2020</div>
+      <div class="big num" id="heroLoss">–</div>
+    </div>
+    <p id="heroText" class="small"></p>
+    <div class="kv">
+      <div><b class="num" id="heroSimple">–</b><span>Comparación simple: 2019 menos 2020</span></div>
+      <div><b class="num" id="heroRecov">–</b><span id="heroRecovLbl">Recuperación estimada</span></div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-modelo">
+  <div style="margin-bottom:12px">
+    <h2 id="h-modelo">Modelo de la Línea A sin pandemia, paso a paso</h2>
+    <p class="muted small">Abre cada paso. El modelo elegido en el paso 3 cambia el gráfico, la respuesta de arriba y la recuperación.</p>
+  </div>
+  <div class="model-grid">
+    <div class="panel chartpanel">
+      <div>
+        <h3>Línea A: real y estimado sin pandemia</h3>
+        <p class="muted small">Pasajeros por mes, enero 2019 a diciembre 2021</p>
+      </div>
+      <div class="chart-box tall"><canvas id="cMain" role="img" aria-label="Línea A, pasajeros mensuales reales frente al estimado sin pandemia y el escenario de recuperación"></canvas></div>
+      <div class="legend-note">
+        <span><i style="background:var(--bad);opacity:.35"></i>Área entre real y estimado: pasajeros perdidos</span>
+        <span id="bandNote"></span>
+      </div>
+    </div>
+
+    <div class="steps" id="steps">
+
+      <div class="step" data-open="true">
+        <button class="step-head" aria-expanded="true" aria-controls="b1"><span class="step-n">1</span><span class="step-title">Revisar los datos de la Línea A</span></button>
+        <div class="step-body" id="b1">
+          <p id="p1">Estas son las cifras que me diste, comprobadas contra el archivo.</p>
+          <div class="tablewrap"><table id="tCheck"></table></div>
+          <p class="muted small">Las comparaciones por tipo usan enero a noviembre de 2020, el periodo que el archivo de ejemplo tiene completo para todas las líneas. Para entrenar el modelo solo se usan los meses anteriores a la pandemia, 2011 a 2019.</p>
+        </div>
+      </div>
+
+      <div class="step" data-open="false">
+        <button class="step-head" aria-expanded="false" aria-controls="b2"><span class="step-n">2</span><span class="step-title">Ver el patrón: tendencia y estacionalidad</span></button>
+        <div class="step-body" id="b2" hidden>
+          <p id="p2"></p>
+          <div class="mini-bars" id="miniBars" role="img" aria-label="Pasajeros anuales de la Línea A de 2011 a 2019"></div>
+          <p class="muted small" id="p2b"></p>
+        </div>
+      </div>
+
+      <div class="step" data-open="false">
+        <button class="step-head" aria-expanded="false" aria-controls="b3"><span class="step-n">3</span><span class="step-title">Elegir el modelo y validarlo con 2019</span></button>
+        <div class="step-body" id="b3" hidden>
+          <p>Cada modelo se entrena con datos hasta 2018 y se le pide predecir 2019, un año que ya conocemos. El que más se acerque a la realidad es el más confiable para estimar 2020.</p>
+          <div id="modelRadios" style="display:flex;flex-direction:column;gap:6px"></div>
+          <div class="tablewrap"><table id="tVal"></table></div>
+          <div class="chart-box" style="height:260px"><canvas id="cScatter" role="img" aria-label="Dispersión: pasajeros reales de 2019 frente a los estimados por cada modelo"></canvas></div>
+          <p class="muted small">Cada punto es un mes de 2019. Cuanto más cerca de la diagonal, mejor la predicción. El MAPE es el error porcentual medio por mes.</p>
+        </div>
+      </div>
+
+      <div class="step" data-open="false">
+        <button class="step-head" aria-expanded="false" aria-controls="b4"><span class="step-n">4</span><span class="step-title">Proyectar 2020 y medir la pérdida</span></button>
+        <div class="step-body" id="b4" hidden>
+          <div class="kv" id="kv4"></div>
+          <details><summary>Ver detalle por mes</summary><div class="tablewrap" style="margin-top:8px"><table id="tMes"></table></div></details>
+          <p class="muted small">El rango usa el error del propio modelo, con 95 % de confianza. No incluye cambios que el modelo no puede ver, como obras, huelgas o nuevas líneas.</p>
+        </div>
+      </div>
+
+      <div class="step" data-open="false">
+        <button class="step-head" aria-expanded="false" aria-controls="b5"><span class="step-n">5</span><span class="step-title">Estimar cuánto tarda en recuperarse</span></button>
+        <div class="step-body" id="b5" hidden>
+          <p id="p5"></p>
+          <label class="ctl">Ritmo de recuperación: <b id="paceVal" class="num" style="color:var(--ink)"></b>
+            <input type="range" id="pace" min="1" max="12" step="0.5" value="5" aria-label="Ritmo de recuperación en puntos porcentuales por mes">
+          </label>
+          <div class="chips" id="paceChips"></div>
+          <div class="chips" id="startChips" role="group" aria-label="Nivel de partida"></div>
+          <div class="kv" id="kv5"></div>
+          <p class="muted small">Los datos terminan en diciembre de 2020, así que esto es un escenario y no una predicción. Si el salto de diciembre fue puntual, usa noviembre como punto de partida.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-preg">
+  <h2 id="h-preg" style="margin-bottom:12px">Tres preguntas, tres respuestas</h2>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section class="row2" aria-label="Gráficos de análisis, primera fila">
+  <div class="panel" id="q1">
+    <div class="panel-head">
+      <div><h3>Pregunta 1 · Caída por tipo de transporte</h3><p class="muted small">Variación frente al mismo mes de 2019</p></div>
+      <label class="ctl">Mes<select id="selMes"></select></label>
+    </div>
+    <div class="chart-box"><canvas id="cBar" role="img" aria-label="Barras con la variación de pasajeros por tipo de transporte frente a 2019"></canvas></div>
+  </div>
+  <div class="panel" id="q2">
+    <div class="panel-head">
+      <div><h3>Pregunta 2 · Evolución 2011–2020</h3><p class="muted small" id="lineSub"></p></div>
+      <label class="ctl">Vista<select id="selVista"></select></label>
+    </div>
+    <div class="chart-box"><canvas id="cLine" role="img" aria-label="Evolución anual de pasajeros por tipo o por línea"></canvas></div>
+  </div>
+</section>
+
+<section class="row2" aria-label="Gráficos de análisis, segunda fila">
+  <div class="panel" id="q3">
+    <div class="panel-head">
+      <div><h3>Pregunta 3 · Estacionalidad</h3><p class="muted small">Cuánto se aparta cada mes del promedio mensual del año (%). Toca la leyenda para ocultar un tipo.</p></div>
+    </div>
+    <div class="chart-box"><canvas id="cSeas" role="img" aria-label="Índice estacional mensual por tipo de transporte"></canvas></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head">
+      <div><h3>Pregunta 2 · Participación por tipo</h3><p class="muted small">Cómo se reparten los pasajeros del año</p></div>
+      <label class="ctl">Año<select id="selAnio"></select></label>
+    </div>
+    <div class="chart-box"><canvas id="cPie" role="img" aria-label="Gráfico circular con la participación de cada tipo de transporte en el año elegido"></canvas></div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div><h3>Tabla comparativa por tipo de transporte</h3><p class="muted small">Reúne las tres preguntas. Pandemia: enero a noviembre de 2020 frente a 2019.</p></div>
+  </div>
+  <div class="tablewrap"><table id="tResumen"></table></div>
+</section>
+
+<section class="panel summary">
+  <h3>Resumen</h3>
+  <ul id="resumen"></ul>
+</section>
+
+<footer>
+  <span id="srcNote"></span>
+  <span id="srcNote2"></span>
+  <span>Startup Medata · análisis de pasajeros del Metro de Medellín</span>
+</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+(function(){
+const D0 = {"meses": ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"], "validacion": {"real2019": [12535604, 12778251, 13932274, 12871922, 13980101, 12881074, 14007725, 14460344, 14121137, 14711551, 14149823, 15279189], "modelos": {"A": {"label": "Tendencia 2011–2019", "pred": [14235938, 14868837, 15572227, 15118316, 15925459, 15076009, 15787519, 16776299, 16416569, 16718729, 16092960, 17050032], "mape": 14.5, "anual_pct": 14.44}, "B": {"label": "Tendencia reciente (4 años)", "pred": [13018118, 13589132, 14275127, 13823435, 14291161, 13671395, 14133676, 15086150, 14786582, 14785923, 14316142, 14987217], "mape": 3.49, "anual_pct": 3.05}, "C": {"label": "Repetir el último año", "pred": [13502214, 13676859, 14136660, 14721662, 14200846, 13422736, 13995720, 15313256, 14099240, 14042117, 13431128, 14210329], "mape": 4.93, "anual_pct": 1.84}}}, "proyeccion": {"A": {"label": "Tendencia 2011–2019", "pred": [14394724, 14994100, 15773788, 15229874, 16097566, 15193184, 15977072, 16923207, 16556534, 16903893, 16269777, 17273831, 14842776, 15460809, 16264765, 15703922, 16598622, 15666090, 16474377, 17449961, 17071875, 17430046, 16776193, 17811499, 15304775, 15942044, 16771025, 16192725, 17115273, 16153715, 16987161, 17993112, 17603257, 17972577, 17298371, 18365903, 15781154, 16438259, 17293043, 16696742, 17648006, 16656518, 17515907, 18553168, 18151179, 18531994, 17836803, 18937563], "lo": [12683488, 13211611, 13898610, 13419357, 14183898, 13387028, 14077728, 14911387, 14588304, 14894369, 14335636, 15220329], "hi": [16336837, 17017079, 17901962, 17284664, 18269424, 17243024, 18132673, 19206458, 18790315, 19184539, 18464869, 19604388], "perdida": 104090145, "perdida_lo": 81314338, "perdida_hi": 129938826, "total20": 191587551, "ratio": [0.9104, 0.912, 0.5817, 0.1295, 0.1923, 0.2667, 0.2519, 0.2399, 0.385, 0.4432, 0.4781, 0.7348], "sd": 0.0646, "ritmo": 7.36}, "B": {"label": "Tendencia reciente (2016–2019)", "pred": [12138547, 12587050, 13273471, 12692463, 13311635, 12587659, 13014560, 14008472, 13561819, 13676670, 13219706, 13953053, 11851181, 12289067, 12959238, 12391985, 12996498, 12289661, 12706456, 13676838, 13240759, 13352892, 12906745, 13622731, 11570619, 11998139, 12652444, 12098619, 12688822, 11998718, 12405646, 13353056, 12927300, 13036778, 12601194, 13300230, 11296699, 11714097, 12352912, 11812199, 12388430, 11714663, 12111958, 13036938, 12621262, 12728148, 12302876, 12985363], "lo": [11361823, 11781628, 12424126, 11880296, 12459848, 11782197, 12181782, 13112095, 12694023, 12801525, 12373801, 13060222], "hi": [12968369, 13447533, 14180880, 13560152, 14221652, 13448183, 13904269, 14966127, 14488939, 14611642, 14123439, 14906919], "perdida": 70527698, "perdida_lo": 60415961, "perdida_hi": 81330699, "total20": 158025104, "ratio": [1.0796, 1.0864, 0.6913, 0.1554, 0.2325, 0.3219, 0.3093, 0.2898, 0.4701, 0.5478, 0.5884, 0.9097], "sd": 0.0337, "ritmo": 9.21}, "C": {"label": "Repetir 2019 (sin crecimiento)", "pred": [12535604, 12778251, 13932274, 12871922, 13980101, 12881074, 14007725, 14460344, 14121137, 14711551, 14149823, 15279189, 12535604, 12778251, 13932274, 12871922, 13980101, 12881074, 14007725, 14460344, 14121137, 14711551, 14149823, 15279189, 12535604, 12778251, 13932274, 12871922, 13980101, 12881074, 14007725, 14460344, 14121137, 14711551, 14149823, 15279189, 12535604, 12778251, 13932274, 12871922, 13980101, 12881074, 14007725, 14460344, 14121137, 14711551, 14149823, 15279189], "lo": [11205808, 11422715, 12454317, 11506449, 12497070, 11514630, 12521764, 12926369, 12623145, 13150927, 12648788, 13658349], "hi": [14023207, 14294649, 15585621, 14399436, 15639123, 14409674, 15670025, 16176357, 15796896, 16457375, 15828986, 17092374], "perdida": 78211589, "perdida_lo": 60632925, "perdida_hi": 97876318, "total20": 165708995, "ratio": [1.0454, 1.0702, 0.6586, 0.1532, 0.2214, 0.3145, 0.2873, 0.2807, 0.4515, 0.5092, 0.5497, 0.8308], "sd": 0.0572, "ritmo": 8.22}}, "la": {"fechas": ["2011-01", "2011-02", "2011-03", "2011-04", "2011-05", "2011-06", "2011-07", "2011-08", "2011-09", "2011-10", "2011-11", "2011-12", "2012-01", "2012-02", "2012-03", "2012-04", "2012-05", "2012-06", "2012-07", "2012-08", "2012-09", "2012-10", "2012-11", "2012-12", "2013-01", "2013-02", "2013-03", "2013-04", "2013-05", "2013-06", "2013-07", "2013-08", "2013-09", "2013-10", "2013-11", "2013-12", "2014-01", "2014-02", "2014-03", "2014-04", "2014-05", "2014-06", "2014-07", "2014-08", "2014-09", "2014-10", "2014-11", "2014-12", "2015-01", "2015-02", "2015-03", "2015-04", "2015-05", "2015-06", "2015-07", "2015-08", "2015-09", "2015-10", "2015-11", "2015-12", "2016-01", "2016-02", "2016-03", "2016-04", "2016-05", "2016-06", "2016-07", "2016-08", "2016-09", "2016-10", "2016-11", "2016-12", "2017-01", "2017-02", "2017-03", "2017-04", "2017-05", "2017-06", "2017-07", "2017-08", "2017-09", "2017-10", "2017-11", "2017-12", "2018-01", "2018-02", "2018-03", "2018-04", "2018-05", "2018-06", "2018-07", "2018-08", "2018-09", "2018-10", "2018-11", "2018-12", "2019-01", "2019-02", "2019-03", "2019-04", "2019-05", "2019-06", "2019-07", "2019-08", "2019-09", "2019-10", "2019-11", "2019-12", "2020-01", "2020-02", "2020-03", "2020-04", "2020-05", "2020-06", "2020-07", "2020-08", "2020-09", "2020-10", "2020-11", "2020-12"], "y": [9939136, 10412839, 11617733, 10556834, 11610943, 10889341, 11200417, 12327129, 11779626, 11733842, 11400883, 12699496, 10856228, 11036302, 11644122, 10463017, 11575305, 11085433, 11193306, 12155283, 11664331, 12455682, 11943062, 12508440, 11089068, 11293626, 11365510, 12444683, 12438537, 11793653, 12719495, 13271147, 12975914, 13548928, 12990948, 13763172, 11004939, 12101453, 12141808, 12189994, 13301809, 12029612, 13596987, 13656347, 13876280, 14458862, 13573843, 14515230, 12680744, 13274427, 14252048, 13848320, 14201302, 13705567, 14898532, 14873141, 15259578, 15367531, 14881312, 15551802, 13219958, 14322955, 14118124, 14053004, 14727180, 14478151, 14333243, 15599692, 15426388, 15215438, 15194187, 15993181, 13569290, 14024137, 15612156, 13629656, 15019385, 14026337, 14278459, 15590911, 15403265, 15567420, 14791658, 15265404, 13502214, 13676859, 14136660, 14721662, 14200846, 13422736, 13995720, 15313256, 14099240, 14042117, 13431128, 14210329, 12535604, 12778251, 13932274, 12871922, 13980101, 12881074, 14007725, 14460344, 14121137, 14711551, 14149823, 15279189, 13105213, 13674939, 9175430, 1971885, 3095025, 4051416, 4025082, 4059474, 6375070, 7491708, 7778785, 12693379], "anual": {"2011": 136168219, "2012": 138580511, "2013": 149694681, "2014": 156447164, "2015": 172794304, "2016": 176681501, "2017": 176778078, "2018": 168752767, "2019": 165708995, "2020": 87497406}}, "tipo_mes": {"Metro": {"a2019": [14534047, 14950880, 16282002, 15013355, 16294020, 14923970, 16276321, 16908292, 16454758, 17130155, 16399526], "a2020": [15177108, 15927138, 10628265, 2252573, 3536363, 4662621, 4621995, 4659547, 7336660, 8617037, 8946205]}, "Metrocable": {"a2019": [1244327, 1133109, 1258909, 1093977, 1233294, 916611, 1279578, 1317253, 1238959, 1519614, 1171585], "a2020": [1285966, 1218898, 850384, 236649, 334707, 412948, 395780, 389175, 663890, 737654, 465025]}, "Metroplús": {"a2019": [2185920, 2359024, 2575683, 2327877, 2530704, 2232342, 2448253, 2570062, 2494383, 2552132, 2346238], "a2020": [2198566, 2416692, 1701227, 426309, 639283, 820242, 793741, 805351, 1121784, 1301838, 1316189]}, "Buses integrados": {"a2019": [2635653, 2890033, 3188043, 2922213, 3228387, 2901836, 3161618, 3248103, 3235705, 3363593, 3112687], "a2020": [2674129, 3012836, 2164339, 534100, 911244, 1211534, 1159451, 1171759, 1588836, 1843239, 1943159]}, "Tranvía": {"a2019": [706097, 774314, 879642, 800858, 866239, 764567, 846734, 930999, 883643, 903987, 831007], "a2020": [760577, 867501, 591925, 137870, 194301, 266035, 249811, 254060, 368299, 443911, 468391]}}, "lineas": [{"linea": "Cuenca 3", "tipo": "Buses integrados", "serie": [0, 0, 246178, 5379209, 6005349, 6556497, 7107099, 7453058, 8154156, 4142753], "enenov19": 7500026, "enenov20": 4142753, "inicio": 2013}, {"linea": "Cuenca 5", "tipo": "Buses integrados", "serie": [0, 0, 0, 0, 0, 24687, 4717574, 5104293, 5818206, 2183634], "enenov19": 5367642, "enenov20": 2183634, "inicio": 2016}, {"linea": "Cuenca 6", "tipo": "Buses integrados", "serie": [0, 0, 184619, 9290204, 11220067, 12447434, 12315249, 13756486, 15531312, 8624726], "enenov19": 14290588, "enenov20": 8624726, "inicio": 2013}, {"linea": "Cuenca 7", "tipo": "Buses integrados", "serie": [0, 0, 0, 0, 0, 4137273, 4644451, 4985028, 5592982, 2526808], "enenov19": 5124025, "enenov20": 2526808, "inicio": 2016}, {"linea": "Cuenca 9", "tipo": "Buses integrados", "serie": [0, 0, 0, 0, 0, 0, 1232183, 1529449, 1746293, 736705], "enenov19": 1605590, "enenov20": 736705, "inicio": 2017}, {"linea": "Línea 1 de buses", "tipo": "Metroplús", "serie": [146265, 10211733, 15173099, 21126480, 22191189, 23174906, 24121929, 24905167, 24977364, 11599801], "enenov19": 22926503, "enenov20": 11599801, "inicio": 2011}, {"linea": "Línea 2 de buses", "tipo": "Metroplús", "serie": [0, 0, 1161097, 4226540, 4010227, 3955815, 3931173, 4001958, 4013195, 1941421], "enenov19": 3696115, "enenov20": 1941421, "inicio": 2013}, {"linea": "Línea A", "tipo": "Metro", "serie": [136168219, 138580511, 149694681, 156447164, 172794304, 176681501, 176778078, 168752767, 165708995, 74804027], "enenov19": 150429806, "enenov20": 74804027, "inicio": 2011}, {"linea": "Línea B", "tipo": "Metro", "serie": [23581004, 24176255, 25411162, 26902557, 29048520, 30196935, 31341151, 27028296, 26979691, 11561485], "enenov19": 24737520, "enenov20": 11561485, "inicio": 2011}, {"linea": "Línea H", "tipo": "Metrocable", "serie": [0, 0, 0, 0, 0, 19264, 617091, 710400, 784240, 401867], "enenov19": 712679, "enenov20": 401867, "inicio": 2016}, {"linea": "Línea J", "tipo": "Metrocable", "serie": [2895519, 3169729, 3798984, 4385204, 4494448, 4748409, 5005696, 4932822, 4998973, 2537725], "enenov19": 4528762, "enenov20": 2537725, "inicio": 2011}, {"linea": "Línea K", "tipo": "Metrocable", "serie": [6070635, 6330713, 6600096, 6868801, 6923648, 7343343, 7425285, 7642497, 8035446, 3784780], "enenov19": 7264660, "enenov20": 3784780, "inicio": 2011}, {"linea": "Línea L (Arví)", "tipo": "Metrocable", "serie": [943294, 937212, 850903, 801122, 889115, 1017253, 1002630, 1031478, 1015548, 266704], "enenov19": 901115, "enenov20": 266704, "inicio": 2011}, {"linea": "Tranvía de Ayacucho", "tipo": "Tranvía", "serie": [0, 0, 0, 0, 0, 3560890, 7208727, 8849287, 10036312, 4602681], "enenov19": 9188087, "enenov20": 4602681, "inicio": 2016}], "tipo_anual": {"Metro": [159749223, 162756766, 175105843, 183349721, 201842824, 206878436, 208119229, 195781063, 192688686, 86365512], "Metrocable": [9909448, 10437654, 11249983, 12055127, 12307211, 13128269, 14050702, 14317197, 14834207, 6991076], "Metroplús": [146265, 10211733, 16334196, 25353020, 26201416, 27130721, 28053102, 28907125, 28990559, 13541222], "Buses integrados": [0, 0, 430797, 14669413, 17225416, 23165891, 30016556, 32828314, 36842949, 18214626], "Tranvía": [0, 0, 0, 0, 0, 3560890, 7208727, 8849287, 10036312, 4602681]}, "estacionalidad": {"Metro": {"idx": [-10.0, -5.81, -0.76, -4.31, 0.99, -5.07, 0.02, 6.18, 3.75, 6.02, 1.89, 7.1], "anios": "2011–2019"}, "Metrocable": {"idx": [4.45, -6.38, -0.46, -13.95, -1.78, -7.0, -6.54, 7.25, 0.68, 8.04, -0.01, 15.7], "anios": "2011–2019"}, "Metroplús": {"idx": [-17.16, -6.65, -1.38, -3.66, 2.87, -6.42, -0.13, 8.25, 7.25, 10.16, 4.36, 2.5], "anios": "2012–2019"}, "Buses integrados": {"idx": [-14.3, -6.32, -0.12, -2.29, 3.8, -5.96, 1.27, 6.96, 6.23, 10.91, 3.12, -3.31], "anios": "2018–2019"}, "Tranvía": {"idx": [-15.49, -10.12, -0.69, -5.6, 0.55, -8.34, -1.77, 10.61, 7.34, 10.67, 5.53, 7.3], "anios": "2017–2019"}}, "nuevas": ["Tranvía de Ayacucho", "Línea H", "Cuenca 3", "Cuenca 5", "Cuenca 6", "Cuenca 7", "Cuenca 9", "Línea 2 de buses"]};
+/* Construye todos los datos del dashboard a partir de las filas del archivo */
+const MedataData=(function(){
+  const TIPOS=['Metro','Metrocable','Metroplús','Buses integrados','Tranvía'];
+  const NUEVAS=['Tranvía de Ayacucho','Línea H','Cuenca 3','Cuenca 5','Cuenca 6','Cuenca 7','Cuenca 9','Línea 2 de buses'];
+  const COLS=['fecha','anio','mes','linea','tipo','pasajeros'];
+  const sum=a=>a.reduce((x,y)=>x+y,0);
+  const mean=a=>sum(a)/a.length;
+
+  function num(v){
+    if(typeof v==='number') return v;
+    let s=String(v==null?'':v).trim().replace(/\s/g,'');
+    if(/^\d{1,3}(\.\d{3})+$/.test(s)) s=s.replace(/\./g,'');
+    else if(/^\d{1,3}(,\d{3})+$/.test(s)) s=s.replace(/,/g,'');
+    else s=s.replace(',','.');
+    const n=Number(s); return s===''||isNaN(n)?NaN:n;
+  }
+  function parseCSV(text){
+    text=String(text).replace(/^﻿/,'');
+    const lines=text.split(/\r?\n/).filter(l=>l.trim()!=='');
+    if(!lines.length) throw new Error('El archivo está vacío.');
+    const head=lines[0];
+    const delim=(head.split(';').length>head.split(',').length)?';':',';
+    const split=l=>{const out=[];let cur='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(ch==='"'){if(q&&l[i+1]==='"'){cur+='"';i++}else q=!q}else if(ch===delim&&!q){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out.map(s=>s.trim())};
+    const cols=split(head).map(s=>s.toLowerCase());
+    return lines.slice(1).map(l=>{const f=split(l);const o={};cols.forEach((c,i)=>o[c]=f[i]);return o});
+  }
+
+  /* ---- modelos ---- */
+  function design(t,m){const X=new Array(13).fill(0);X[0]=1;X[1]=t;for(let k=2;k<=12;k++)X[k]=(m===k)?1:0;return X}
+  function solve(A,b){
+    const n=b.length;
+    for(let i=0;i<n;i++){
+      let p=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;
+      if(Math.abs(A[p][i])<1e-12) throw new Error('No hay datos suficientes para ajustar el modelo.');
+      [A[i],A[p]]=[A[p],A[i]];[b[i],b[p]]=[b[p],b[i]];
+      for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i]}
+    }
+    const x=new Array(n).fill(0);
+    for(let i=n-1;i>=0;i--){let s=b[i];for(let c=i+1;c<n;c++)s-=A[i][c]*x[c];x[i]=s/A[i][i]}
+    return x;
+  }
+  function fit(Xs,ys){
+    const n=13,A=Array.from({length:n},()=>new Array(n).fill(0)),b=new Array(n).fill(0);
+    Xs.forEach((r,k)=>{for(let i=0;i<n;i++){b[i]+=r[i]*ys[k];for(let j=0;j<n;j++)A[i][j]+=r[i]*r[j]}});
+    return solve(A,b);
+  }
+  const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+
+  function build(rowsIn){
+    const rows=[];
+    rowsIn.forEach(r=>{
+      const o={linea:String(r.linea==null?'':r.linea).trim(),tipo:String(r.tipo==null?'':r.tipo).trim(),anio:num(r.anio),mes:num(r.mes),pasajeros:num(r.pasajeros)};
+      if(o.linea===''&&o.tipo==='') return;
+      rows.push(o);
+    });
+    if(!rows.length) throw new Error('No encontré filas con datos.');
+    const bad=rows.filter(r=>isNaN(r.anio)||isNaN(r.mes)||isNaN(r.pasajeros));
+    if(bad.length) throw new Error('Hay '+bad.length+' filas con año, mes o pasajeros que no son números.');
+    const tiposEn=new Set(rows.map(r=>r.tipo));
+    const faltan=TIPOS.filter(t=>!tiposEn.has(t));
+    if(faltan.length) throw new Error('Faltan estos tipos de transporte en la columna "tipo": '+faltan.join(', ')+'.');
+
+    /* Línea A */
+    const A=rows.filter(r=>r.linea==='Línea A').sort((a,b)=>a.anio-b.anio||a.mes-b.mes);
+    if(!A.length) throw new Error('No hay filas de "Línea A" en la columna "linea".');
+    const y=[];
+    for(let a=2011;a<=2020;a++)for(let m=1;m<=12;m++){
+      const f=A.find(r=>r.anio===a&&r.mes===m);
+      if(!f) throw new Error('A la Línea A le falta '+String(m).padStart(2,'0')+'/'+a+'. Necesito enero de 2011 a diciembre de 2020.');
+      y.push(f.pasajeros);
+    }
+    if(y.slice(0,108).some(v=>v<=0)) throw new Error('La Línea A tiene meses con cero o negativos entre 2011 y 2019.');
+    const anual={};for(let a=2011;a<=2020;a++)anual[a]=sum(y.slice((a-2011)*12,(a-2011)*12+12));
+
+    /* modelos */
+    const T=[...Array(120).keys()], Mo=y.map((_,i)=>i%12+1), Yr=y.map((_,i)=>2011+Math.floor(i/12));
+    const sdPop=a=>{const m=mean(a);return Math.sqrt(sum(a.map(v=>(v-m)**2))/a.length)};
+    function model(name,trainLast,winStart,predT,predM){
+      if(name==='C'){
+        const last=y.slice((trainLast-2011)*12,(trainLast-2011)*12+12), prev=y.slice((trainLast-2012)*12,(trainLast-2012)*12+12);
+        return {pred:predM.map(m=>last[m-1]),sd:sdPop(last.map((v,i)=>Math.log(v/prev[i])))};
+      }
+      const ix=T.filter(i=>Yr[i]<=trainLast&&Yr[i]>=winStart);
+      const Xs=ix.map(i=>design(T[i],Mo[i])), ys=ix.map(i=>Math.log(y[i]));
+      const b=fit(Xs,ys);
+      const res=ys.map((v,k)=>v-dot(Xs[k],b));
+      const sd=Math.sqrt(sum(res.map(r=>r*r))/(ix.length-13));
+      return {pred:predT.map((t,k)=>Math.exp(dot(design(t,predM[k]),b))),sd};
+    }
+    const ix19=T.filter(i=>Yr[i]===2019), real2019=ix19.map(i=>y[i]);
+    const real20=y.slice(108);
+    const modelos={};
+    [['A',2011,'Tendencia 2011–2019'],['B',2015,'Tendencia reciente (4 años)'],['C',0,'Repetir el último año']].forEach(([k,w,label])=>{
+      const r=model(k,2018,w,ix19,ix19.map(i=>Mo[i]));
+      const p=r.pred;
+      const mape=mean(p.map((v,i)=>Math.abs(v-real2019[i])/real2019[i]))*100;
+      modelos[k]={label,pred:p.map(Math.round),mape:Math.round(mape*100)/100,anual_pct:Math.round((sum(p)/sum(real2019)-1)*10000)/100};
+    });
+    const tF=[...Array(48).keys()].map(i=>120+i), mF=tF.map(t=>t%12+1);
+    const proyeccion={};
+    [['A',2011,'Tendencia 2011–2019'],['B',2016,'Tendencia reciente (2016–2019)'],['C',0,'Repetir 2019 (sin crecimiento)']].forEach(([k,w,label])=>{
+      const r=model(k,2019,w,tF,mF), p=r.pred, p20=p.slice(0,12), tot=sum(p20), real=sum(real20);
+      const lo=p20.map(v=>v*Math.exp(-1.96*r.sd)), hi=p20.map(v=>v*Math.exp(1.96*r.sd));
+      proyeccion[k]={label,pred:p.map(Math.round),lo:lo.map(Math.round),hi:hi.map(Math.round),
+        perdida:Math.round(tot-real),perdida_lo:Math.round(sum(lo)-real),perdida_hi:Math.round(sum(hi)-real),total20:Math.round(tot),
+        ratio:p20.map((v,i)=>Math.round(real20[i]/v*10000)/10000),sd:Math.round(r.sd*10000)/10000};
+    });
+
+    /* por tipo y mes */
+    const sumBy=(f)=>sum(rows.filter(f).map(r=>r.pasajeros));
+    const tipo_mes={};
+    TIPOS.forEach(t=>{
+      tipo_mes[t]={a2019:[...Array(11).keys()].map(i=>Math.round(sumBy(r=>r.tipo===t&&r.anio===2019&&r.mes===i+1))),
+                   a2020:[...Array(11).keys()].map(i=>Math.round(sumBy(r=>r.tipo===t&&r.anio===2020&&r.mes===i+1)))};
+      if(sum(tipo_mes[t].a2019)<=0||sum(tipo_mes[t].a2020)<=0) throw new Error('El tipo "'+t+'" no tiene pasajeros en 2019 o en 2020.');
+    });
+    const lineasNom=[...new Set(rows.map(r=>r.linea))].sort((a,b)=>a.localeCompare(b,'es'));
+    const lineas=lineasNom.map(l=>{
+      const rl=rows.filter(r=>r.linea===l);
+      const serie=[];for(let a=2011;a<=2019;a++)serie.push(Math.round(sum(rl.filter(r=>r.anio===a).map(r=>r.pasajeros))));
+      serie.push(Math.round(sum(rl.filter(r=>r.anio===2020&&r.mes<=11).map(r=>r.pasajeros))));
+      const pos=rl.filter(r=>r.pasajeros>0);
+      return {linea:l,tipo:rl[0].tipo,serie,enenov19:Math.round(sum(rl.filter(r=>r.anio===2019&&r.mes<=11).map(r=>r.pasajeros))),enenov20:serie[9],inicio:pos.length?Math.min(...pos.map(r=>r.anio)):0};
+    });
+    const tipo_anual={};
+    TIPOS.forEach(t=>{const s=[];for(let a=2011;a<=2019;a++)s.push(Math.round(sumBy(r=>r.tipo===t&&r.anio===a)));s.push(Math.round(sumBy(r=>r.tipo===t&&r.anio===2020&&r.mes<=11)));tipo_anual[t]=s});
+
+    /* estacionalidad */
+    const rango={'Metro':[2011,2019],'Metrocable':[2011,2019],'Metroplús':[2012,2019],'Buses integrados':[2018,2019],'Tranvía':[2017,2019]};
+    const estacionalidad={};
+    TIPOS.forEach(t=>{
+      const [a0,a1]=rango[t],ids=[];
+      for(let a=a0;a<=a1;a++){const v=[...Array(12).keys()].map(i=>sumBy(r=>r.tipo===t&&r.anio===a&&r.mes===i+1));const mu=mean(v);if(mu>0)ids.push(v.map(x=>x/mu))}
+      if(!ids.length) throw new Error('No puedo calcular la estacionalidad de "'+t+'".');
+      estacionalidad[t]={idx:[...Array(12).keys()].map(i=>Math.round((mean(ids.map(v=>v[i]))-1)*10000)/100),anios:a0+'–'+a1};
+    });
+
+    return {
+      meses:['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],
+      validacion:{real2019,modelos},proyeccion,
+      la:{fechas:y.map((_,i)=>(2011+Math.floor(i/12))+'-'+String(i%12+1).padStart(2,'0')),y,anual},
+      tipo_mes,lineas,tipo_anual,estacionalidad,nuevas:NUEVAS,filas:rows.length,nlineas:lineasNom.length
+    };
+  }
+  return {build,parseCSV,COLS};
+})();
+
+let D = D0;
+const nf1=new Intl.NumberFormat('es-CO',{minimumFractionDigits:1,maximumFractionDigits:1});
+const nf2=new Intl.NumberFormat('es-CO',{minimumFractionDigits:2,maximumFractionDigits:2});
+const nf0=new Intl.NumberFormat('es-CO',{maximumFractionDigits:0});
+const M=v=>nf1.format(v/1e6);
+const MM=v=>M(v)+' M';
+const pct=(v,d=1)=>{const f=new Intl.NumberFormat('es-CO',{minimumFractionDigits:d,maximumFractionDigits:d});return (v>0.0001?'+':v<-0.0001?'−':'')+f.format(Math.abs(v))+' %'};
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const TIPOS=['Metro','Metrocable','Metroplús','Buses integrados','Tranvía'];
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const $=id=>document.getElementById(id);
+const S={model:'B',pace:5,start:'dic',mes:'4',vista:'tipo',anio:'2019',custom:false,src:''};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const charts={};
+
+function tk(){
+  const s=getComputedStyle(document.documentElement),g=n=>s.getPropertyValue(n).trim();
+  return {ink:g('--ink'),ink2:g('--ink2'),line:g('--line'),axis:g('--axis'),panel:g('--panel'),bad:g('--bad'),
+    s:[1,2,3,4,5,6,7,8].map(i=>g('--s'+i)),font:g('--font-body')};
+}
+function alpha(hex,a){hex=hex.trim();if(hex[0]!=='#')return hex;const n=parseInt(hex.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
+function mk(id,cfg){ if(charts[id]) charts[id].destroy(); charts[id]=new Chart($(id),cfg); return charts[id]; }
+function baseOpts(c){
+  Chart.defaults.font.family=c.font; Chart.defaults.font.size=12; Chart.defaults.color=c.ink2;
+  return {responsive:true,maintainAspectRatio:false,animation:reduce?false:{duration:250},
+    interaction:{mode:'index',intersect:false}};
+}
+const gridY=c=>({grid:{color:c.line},border:{display:false},ticks:{color:c.ink2}});
+const gridX=c=>({grid:{display:false},border:{color:c.axis},ticks:{color:c.ink2}});
+const tooltipStyle=c=>({backgroundColor:c.panel,titleColor:c.ink,bodyColor:c.ink,borderColor:c.axis,borderWidth:1,padding:10,boxPadding:4});
+
+/* ---------- datos derivados ---------- */
+let la,ly,real19,real20,tot19,tot20,simple,mejor;
+const idx=(a,m)=>(a-2011)*12+(m-1);
+function derive(){
+  la=D.la; ly=la.y; real19=D.validacion.real2019; real20=ly.slice(idx(2020,1));
+  tot19=la.anual[2019]; tot20=la.anual[2020]; simple=tot19-tot20;
+  mejor=Object.entries(D.validacion.modelos).sort((a,b)=>a[1].mape-b[1].mape)[0][0];
+  S.model=mejor;
+}
+const PR=()=>D.proyeccion[S.model];
+
+function recovery(){
+  const P=PR(), r=P.ratio;
+  const r0=S.start==='dic'?r[11]:r[10];
+  const p=S.pace/100; const need=1-r0;
+  const n=need<=0?0:Math.ceil(need/p-1e-9);
+  const ratios=[]; for(let k=1;k<=36;k++) ratios.push(Math.min(1,r0+p*k));
+  let extra=0; const lim=Math.min(n,36);
+  for(let k=1;k<=lim;k++) extra+=P.pred[11+k]*(1-ratios[k-1]);
+  return {r0,n,ratios,extra,over:n>36};
+}
+function mesAnio(n){const m=(11+n)%12, a=2020+Math.floor((11+n)/12);return MESL[m]+' '+a}
+const ritmoObs=()=>{const r=PR().ratio.slice(5,11);const n=r.length;const mx=(n-1)/2,my=sum(r)/n;let a=0,b=0;r.forEach((v,i)=>{a+=(i-mx)*(v-my);b+=(i-mx)**2});return a/b*100};
+
+/* ---------- hero ---------- */
+function renderHero(){
+  const P=PR(), rc=recovery();
+  $('heroLoss').innerHTML=M(P.perdida)+'<small>millones</small>';
+  $('heroText').textContent=`Sin pandemia, el modelo estima ${MM(P.total20)} en 2020. La línea movió ${MM(tot20)}. La pérdida probable está entre ${M(P.perdida_lo)} y ${M(P.perdida_hi)} millones.`;
+  $('heroSimple').textContent=MM(simple);
+  $('heroRecov').textContent=rc.over?'más de 36 meses':(rc.n===0?'ya recuperada':rc.n+' meses');
+  $('heroRecovLbl').textContent=rc.over?'Con el ritmo elegido':'Hasta '+mesAnio(rc.n)+' al ritmo de '+nf1.format(S.pace)+' puntos por mes';
+  $('bandNote').innerHTML='<span><i style="background:var(--s1);opacity:.25"></i>Rango probable del estimado, 2020</span>';
+}
+
+/* ---------- paso 1 a 5 ---------- */
+function renderStep1(){
+  const a19=idx(2019,4), a20=idx(2020,4);
+  if(S.custom){
+    $('p1').textContent='Estas son las cifras de la Línea A calculadas con tu archivo.';
+    const rows=[['Pasajeros 2019',MM(tot19)],['Pasajeros 2020',MM(tot20)],['Abril de 2019',nf2.format(ly[a19]/1e6)+' M'],['Abril de 2020',nf2.format(ly[a20]/1e6)+' M'],['Abril 2020 vs abril 2019',pct((ly[a20]/ly[a19]-1)*100)],['Diferencia 2019 menos 2020',MM(simple)]];
+    $('tCheck').innerHTML='<thead><tr><th>Dato</th><th>Archivo</th></tr></thead><tbody>'+rows.map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td></tr>`).join('')+'</tbody>';
+    return;
+  }
+  $('p1').textContent='Estas son las cifras que me diste, comprobadas contra el archivo.';
+  const rows=[
+    ['Pasajeros 2019',165.7,tot19/1e6,v=>nf1.format(v)+' M',0.05],
+    ['Pasajeros 2020',87.5,tot20/1e6,v=>nf1.format(v)+' M',0.05],
+    ['Abril de 2020',1.97,ly[a20]/1e6,v=>nf2.format(v)+' M',0.005],
+    ['Abril 2020 vs abril 2019',-84.7,(ly[a20]/ly[a19]-1)*100,v=>pct(v),0.05],
+    ['Viajes que dejó de mover en 2020',78,simple/1e6,v=>nf1.format(v)+' M',1.0]
+  ];
+  $('tCheck').innerHTML='<thead><tr><th>Dato</th><th>Tu cifra</th><th>Archivo</th><th>Estado</th></tr></thead><tbody>'+rows.map(r=>{
+    const ok=Math.abs(r[1]-r[2])<=r[4];
+    return `<tr><td>${r[0]}</td><td class="num">${r[3](r[1])}</td><td class="num">${r[3](r[2])}</td><td class="${ok?'ok':''}">${ok?'OK':'Revisar'}</td></tr>`}).join('')+'</tbody>';
+}
+function renderStep2(){
+  const yrs=[...Array(9)].map((_,i)=>2011+i), vals=yrs.map(y=>la.anual[y]), mx=Math.max(...vals);
+  $('miniBars').innerHTML=yrs.map((y,i)=>`<div><span class="muted">${y}</span><i style="width:${vals[i]/mx*100}%"></i><span class="num">${M(vals[i])} M</span></div>`).join('');
+  const pk=yrs[vals.indexOf(mx)];
+  $('p2').textContent=`Tendencia: la Línea A creció de ${MM(vals[0])} en 2011 a ${MM(mx)} en ${pk}, y desde entonces bajó a ${MM(vals[8])} en 2019. Un modelo que ignore ese frenazo va a exagerar el crecimiento.`;
+  const ene=real19[0], dic=real19[11];
+  $('p2b').textContent=`Estacionalidad: cada año se repite una forma. En 2019 enero movió ${MM(ene)} y diciembre ${MM(dic)}. El modelo aprende esa forma mes a mes y la mezcla con la tendencia.`;
+}
+function renderStep3(){
+  const V=D.validacion.modelos;
+  $('modelRadios').innerHTML=Object.keys(V).map(k=>{
+    const lbl={A:'Tendencia de todos los años (2011–2019)',B:'Tendencia de los últimos años (2016–2019)',C:'Repetir el último año, sin crecimiento'}[k];
+    return `<label class="radio" data-on="${S.model===k}"><input type="radio" name="mod" value="${k}" ${S.model===k?'checked':''}><span><b>Modelo ${k}</b>${k===mejor?'<span class="tag">Menor error</span>':''}<br><span class="muted small">${lbl}</span></span></label>`}).join('');
+  $('tVal').innerHTML='<thead><tr><th>Modelo</th><th>Error mensual medio (MAPE)</th><th>Error del total 2019</th></tr></thead><tbody>'+Object.keys(V).map(k=>`<tr class="${S.model===k?'sel':''}"><td>${k}</td><td class="num">${pct(V[k].mape,1).replace('+','')}</td><td class="num">${pct(V[k].anual_pct,1)}</td></tr>`).join('')+'</tbody>';
+  document.querySelectorAll('input[name=mod]').forEach(el=>el.addEventListener('change',e=>{S.model=e.target.value;renderModelDependent();}));
+}
+function renderStep4(){
+  const P=PR();
+  $('kv4').innerHTML=`<div><b class="num">${MM(P.total20)}</b><span>Estimado sin pandemia, 2020</span></div>
+  <div><b class="num">${MM(tot20)}</b><span>Real, 2020</span></div>
+  <div><b class="num">${MM(P.perdida)}</b><span>Pérdida estimada (${M(P.perdida_lo)} a ${M(P.perdida_hi)} M)</span></div>
+  <div><b class="num">${pct(-P.perdida/P.total20*100).replace('+','')}</b><span>Frente a lo esperado</span></div>`;
+  $('tMes').innerHTML='<thead><tr><th>Mes</th><th>Estimado (M)</th><th>Real (M)</th><th>Pérdida (M)</th><th>Real / estimado</th></tr></thead><tbody>'+MES.map((m,i)=>`<tr><td>${m}</td><td class="num">${M(P.pred[i])}</td><td class="num">${M(real20[i])}</td><td class="num">${M(P.pred[i]-real20[i])}</td><td class="num">${nf0.format(P.ratio[i]*100)} %</td></tr>`).join('')+`</tbody><tfoot><tr><td>Total</td><td class="num">${M(P.total20)}</td><td class="num">${M(tot20)}</td><td class="num">${M(P.perdida)}</td><td class="num">${nf0.format(tot20/P.total20*100)} %</td></tr></tfoot>`;
+}
+function renderStep5(){
+  const P=PR(), rc=recovery(), r=P.ratio;
+  $('p5').textContent=`Idea: se mide qué parte de lo esperado se movió cada mes (real dividido por estimado). En diciembre de 2020 fue ${nf0.format(r[11]*100)} % y en noviembre ${nf0.format(r[10]*100)} %. Se supone que esa proporción sube un número fijo de puntos cada mes hasta llegar a 100 %.`;
+  $('paceVal').textContent=nf1.format(S.pace)+' puntos por mes';
+  const obs=ritmoObs();
+  const presets=[['Prudente',3],['Observado jun–nov',Math.round(obs*2)/2],['Optimista',8]];
+  $('paceChips').innerHTML=presets.map(p=>`<button class="chip" data-p="${p[1]}" aria-pressed="${S.pace===p[1]}">${p[0]} · ${nf1.format(p[1])}</button>`).join('');
+  $('startChips').innerHTML=`<span class="small muted" style="align-self:center">Parte de:</span><button class="chip" data-s="dic" aria-pressed="${S.start==='dic'}">Dic 2020 · ${nf0.format(r[11]*100)} %</button><button class="chip" data-s="nov" aria-pressed="${S.start==='nov'}">Nov 2020 · ${nf0.format(r[10]*100)} %</button>`;
+  $('paceChips').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{S.pace=+b.dataset.p;$('pace').value=S.pace;renderRecoveryDependent();}));
+  $('startChips').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{S.start=b.dataset.s;renderRecoveryDependent();}));
+  $('kv5').innerHTML=`<div><b class="num">${rc.over?'más de 36 meses':rc.n+' meses'}</b><span>${rc.over?'Con ese ritmo':'Recuperación completa en '+mesAnio(rc.n)}</span></div>
+  <div><b class="num">${rc.over?'–':MM(rc.extra)}</b><span>Pasajeros que aún faltarían durante la recuperación</span></div>
+  <div><b class="num">${rc.over?'–':MM(P.perdida+rc.extra)}</b><span>Pérdida acumulada: 2020 más recuperación</span></div>
+  <div><b class="num">${nf1.format(obs)}</b><span>Ritmo observado de junio a noviembre de 2020 (puntos por mes)</span></div>`;
+}
+
+/* ---------- gráfico principal ---------- */
+function buildMain(){
+  const c=tk(), P=PR(), rc=recovery(), L=36;
+  const labels=[...Array(L)].map((_,i)=>MES[i%12]+' '+String(2019+Math.floor(i/12)).slice(2));
+  const N=()=>Array(L).fill(null);
+  const real=N(),cf=N(),lo=N(),hi=N(),sc=N();
+  for(let i=0;i<24;i++){real[i]=ly[idx(2019,1)+i];cf[12+i]=P.pred[i];}
+  for(let i=0;i<12;i++){lo[12+i]=P.lo[i];hi[12+i]=P.hi[i];}
+  sc[23]=real[23]; for(let k=1;k<=12;k++) sc[23+k]=P.pred[11+k]*rc.ratios[k-1];
+  const o=baseOpts(c);
+  mk('cMain',{type:'line',data:{labels,datasets:[
+    {label:'lo',data:lo,borderWidth:0,pointRadius:0,fill:false,order:5},
+    {label:'Rango probable',data:hi,borderWidth:0,pointRadius:0,fill:'-1',backgroundColor:alpha(c.s[0],.18),order:5},
+    {label:'Estimado sin pandemia',data:cf,borderColor:c.s[0],backgroundColor:c.s[0],borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:.25,order:2},
+    {label:'Real',data:real,borderColor:c.ink,backgroundColor:alpha(c.bad,.28),borderWidth:2.5,pointRadius:0,pointHoverRadius:4,tension:.25,fill:'-1',order:1},
+    {label:'Escenario de recuperación',data:sc,borderColor:c.s[1],backgroundColor:c.s[1],borderWidth:2,borderDash:[6,4],pointRadius:0,pointHoverRadius:4,tension:.25,order:3}
+  ]},options:{...o,
+    scales:{x:{...gridX(c),ticks:{color:c.ink2,maxRotation:0,autoSkip:true,maxTicksLimit:9}},y:{...gridY(c),min:0,ticks:{color:c.ink2,callback:v=>v/1e6+' M'}}},
+    plugins:{legend:{position:'bottom',labels:{color:c.ink2,boxWidth:12,boxHeight:3,filter:i=>i.text!=='lo'&&i.text!=='Rango probable'}},
+      tooltip:{...tooltipStyle(c),filter:i=>i.dataset.label!=='lo'&&i.dataset.label!=='Rango probable',callbacks:{label:i=>`${i.dataset.label}: ${MM(i.parsed.y)}`}}}}});
+}
+
+/* ---------- dispersión (validación) ---------- */
+function buildScatter(){
+  const c=tk(), V=D.validacion.modelos, o=baseOpts(c);
+  const keys=Object.keys(V);
+  const all=[...real19,...keys.flatMap(k=>V[k].pred)]; const lo=Math.min(...all)*.95, hi=Math.max(...all)*1.03;
+  const ds=keys.map((k,i)=>({label:'Modelo '+k,data:real19.map((x,j)=>({x,y:V[k].pred[j],m:j})),backgroundColor:c.s[i],borderColor:c.panel,borderWidth:1.5,pointRadius:S.model===k?6:4,pointHoverRadius:7,order:1}));
+  ds.push({type:'line',label:'Predicción perfecta',data:[{x:lo,y:lo},{x:hi,y:hi}],borderColor:c.axis,borderDash:[4,4],borderWidth:1.5,pointRadius:0,order:2});
+  mk('cScatter',{type:'scatter',data:{datasets:ds},options:{...o,interaction:{mode:'nearest',intersect:true},
+    scales:{x:{type:'linear',min:lo,max:hi,title:{display:true,text:'Real 2019',color:c.ink2},grid:{color:c.line},border:{color:c.axis},ticks:{color:c.ink2,callback:v=>nf0.format(v/1e6)+' M'}},
+            y:{type:'linear',min:lo,max:hi,title:{display:true,text:'Estimado',color:c.ink2},...gridY(c),ticks:{color:c.ink2,callback:v=>nf0.format(v/1e6)+' M'}}},
+    plugins:{legend:{position:'bottom',labels:{color:c.ink2,boxWidth:10,boxHeight:10,usePointStyle:true}},
+      tooltip:{...tooltipStyle(c),filter:i=>i.dataset.label!=='Predicción perfecta',callbacks:{title:i=>MESL[i[0].raw.m]+' 2019',label:i=>`${i.dataset.label}: estimado ${MM(i.raw.y)}, real ${MM(i.raw.x)}`}}}}});
+}
+
+/* ---------- barras: pregunta 1 ---------- */
+function varTipo(t,sel){
+  const T=D.tipo_mes[t];
+  if(sel==='all') return (sum(T.a2020)/sum(T.a2019)-1)*100;
+  const i=+sel-1; return (T.a2020[i]/T.a2019[i]-1)*100;
+}
+function buildBar(){
+  const c=tk(), o=baseOpts(c), sel=S.mes;
+  const rows=TIPOS.map((t,i)=>({t,i,v:varTipo(t,sel)})).sort((a,b)=>a.v-b.v);
+  const valueLabels={id:'valueLabels',afterDatasetsDraw(ch){const {ctx,chartArea}=ch;ctx.save();ctx.font='600 12px '+c.font;ctx.fillStyle=c.ink;ctx.textAlign='right';ctx.textBaseline='middle';
+    ch.getDatasetMeta(0).data.forEach((b,i)=>{ctx.fillText(pct(rows[i].v),chartArea.right-2,b.y)});ctx.restore();}};
+  mk('cBar',{type:'bar',data:{labels:rows.map(r=>r.t),datasets:[{data:rows.map(r=>r.v),backgroundColor:rows.map(r=>c.s[r.i]),borderRadius:{topLeft:0,bottomLeft:0,topRight:4,bottomRight:4},borderSkipped:false,barPercentage:.62,categoryPercentage:.9}]},
+    options:{...o,indexAxis:'y',interaction:{mode:'nearest',intersect:true},
+      scales:{x:{min:-100,max:38,grid:{color:c.line},border:{display:false},ticks:{color:c.ink2,stepSize:25,callback:v=>v>30?'':v+' %'}},y:{grid:{display:false},border:{color:c.axis},ticks:{color:c.ink}}},
+      plugins:{legend:{display:false},tooltip:{...tooltipStyle(c),callbacks:{label:i=>{const t=rows[i.dataIndex].t;const T=D.tipo_mes[t];const a=sel==='all'?sum(T.a2019):T.a2019[+sel-1],b=sel==='all'?sum(T.a2020):T.a2020[+sel-1];return [`${pct(i.parsed.x)}`,`2019: ${MM(a)}`,`2020: ${MM(b)}`]}}}}},
+    plugins:[valueLabels]});
+}
+
+/* ---------- líneas: pregunta 2 ---------- */
+const NUEVAS_ORDEN=['Línea 2 de buses','Cuenca 3','Cuenca 6','Cuenca 5','Cuenca 7','Cuenca 9','Línea H','Tranvía de Ayacucho'];
+const ANTIG=['Línea A','Línea B','Línea J','Línea K','Línea L (Arví)'];
+const YRS=[...Array(9)].map((_,i)=>String(2011+i)).concat(['2020*']);
+function buildLine(){
+  const c=tk(), o=baseOpts(c), v=S.vista;
+  const byName=n=>D.lineas.find(l=>l.linea===n)||{serie:Array(10).fill(0)};
+  let cfg;
+  if(v==='tipo'){
+    $('lineSub').textContent='Millones de pasajeros por año. 2020* suma enero a noviembre.';
+    cfg={type:'line',data:{labels:YRS,datasets:TIPOS.map((t,i)=>({label:t,data:D.tipo_anual[t].map((x,j)=>x===0?null:x/1e6),borderColor:c.s[i],backgroundColor:c.s[i],borderWidth:2,pointRadius:3,pointHoverRadius:5,tension:.2,
+      segment:{borderDash:ctx=>ctx.p1DataIndex===9?[5,4]:undefined}}))},
+      options:{...o,scales:{x:gridX(c),y:{...gridY(c),min:0,ticks:{color:c.ink2,callback:x=>x+' M'}}},plugins:{legend:{position:'bottom',labels:{color:c.ink2,boxWidth:12,boxHeight:3}},tooltip:{...tooltipStyle(c),callbacks:{label:i=>`${i.dataset.label}: ${nf1.format(i.parsed.y)} M`}}}}};
+  } else if(v==='indice'){
+    $('lineSub').textContent='Líneas que existen desde 2011, con 2011 = 100. Hasta 2019, años completos.';
+    cfg={type:'line',data:{labels:YRS.slice(0,9),datasets:ANTIG.map((n,i)=>{const s=byName(n).serie.slice(0,9);return {label:n,data:s.map(x=>s[0]>0?x/s[0]*100:null),borderColor:c.s[i],backgroundColor:c.s[i],borderWidth:2,pointRadius:3,pointHoverRadius:5,tension:.2}})},
+      options:{...o,scales:{x:gridX(c),y:{...gridY(c),suggestedMin:80,ticks:{color:c.ink2}}},plugins:{legend:{position:'bottom',labels:{color:c.ink2,boxWidth:12,boxHeight:3}},tooltip:{...tooltipStyle(c),callbacks:{label:i=>`${i.dataset.label}: índice ${nf0.format(i.parsed.y)}`}}}}};
+  } else {
+    $('lineSub').textContent='Millones de pasajeros por año de las líneas nuevas, apiladas. 2020* suma enero a noviembre.';
+    cfg={type:'bar',data:{labels:YRS.slice(2),datasets:NUEVAS_ORDEN.map((n,i)=>({label:n,data:byName(n).serie.slice(2).map(x=>x/1e6),backgroundColor:c.s[i],borderColor:c.panel,borderWidth:1.5,borderRadius:0}))},
+      options:{...o,scales:{x:{...gridX(c),stacked:true},y:{...gridY(c),stacked:true,ticks:{color:c.ink2,callback:x=>x+' M'}}},plugins:{legend:{position:'bottom',labels:{color:c.ink2,boxWidth:10,boxHeight:10}},tooltip:{...tooltipStyle(c),callbacks:{label:i=>i.parsed.y>0?`${i.dataset.label}: ${nf1.format(i.parsed.y)} M`:null}}}}};
+  }
+  mk('cLine',cfg);
+}
+
+/* ---------- estacionalidad: pregunta 3 ---------- */
+function buildSeas(){
+  const c=tk(), o=baseOpts(c);
+  mk('cSeas',{type:'line',data:{labels:MES,datasets:TIPOS.map((t,i)=>({label:`${t} (${D.estacionalidad[t].anios})`,data:D.estacionalidad[t].idx,borderColor:c.s[i],backgroundColor:c.s[i],borderWidth:2,pointRadius:3,pointHoverRadius:5,tension:.25}))},
+    options:{...o,scales:{x:gridX(c),y:{...gridY(c),suggestedMin:-20,suggestedMax:20,ticks:{color:c.ink2,callback:v=>(v>0?'+':v<0?'−':'')+Math.abs(v)+' %'}}},
+      plugins:{legend:{position:'bottom',labels:{color:c.ink2,boxWidth:12,boxHeight:3}},tooltip:{...tooltipStyle(c),callbacks:{label:i=>`${i.dataset.label.split(' (')[0]}: ${pct(i.parsed.y)}`}}}}});
+}
+
+/* ---------- circular ---------- */
+function buildPie(){
+  const c=tk(), o=baseOpts(c), j=+S.anio-2011;
+  const vals=TIPOS.map(t=>D.tipo_anual[t][j]); const tot=sum(vals);
+  const center={id:'center',afterDraw(ch){const a=ch.chartArea;const {ctx}=ch;ctx.save();ctx.textAlign='center';ctx.fillStyle=c.ink;ctx.font='700 22px '+c.font;ctx.fillText(nf1.format(tot/1e6)+' M',(a.left+a.right)/2,(a.top+a.bottom)/2+4);ctx.fillStyle=c.ink2;ctx.font='12px '+c.font;ctx.fillText('pasajeros en '+S.anio,(a.left+a.right)/2,(a.top+a.bottom)/2+22);ctx.restore();}};
+  mk('cPie',{type:'doughnut',data:{labels:TIPOS,datasets:[{data:vals,backgroundColor:c.s.slice(0,5),borderColor:c.panel,borderWidth:2,hoverOffset:6}]},
+    options:{...o,interaction:{mode:'nearest',intersect:true},cutout:'58%',plugins:{legend:{position:'bottom',labels:{color:c.ink2,boxWidth:12,boxHeight:12,
+      generateLabels(ch){return TIPOS.map((t,i)=>({text:`${t} ${nf1.format(vals[i]/tot*100)} %`,fillStyle:c.s[i],strokeStyle:c.s[i],fontColor:c.ink2,hidden:false,index:i})).filter(l=>vals[l.index]>0)}}},
+      tooltip:{...tooltipStyle(c),callbacks:{label:i=>`${i.label}: ${nf1.format(i.parsed/1e6)} M (${nf1.format(i.parsed/tot*100)} %)`}}}},plugins:[center]});
+}
+
+/* ---------- tarjetas, tabla y resumen ---------- */
+const sys=y=>sum(TIPOS.map(t=>D.tipo_anual[t][y-2011]));
+function seasInfo(t){const a=D.estacionalidad[t].idx;return {pk:a.indexOf(Math.max(...a)),pv:Math.max(...a),lw:a.indexOf(Math.min(...a)),lv:Math.min(...a)}}
+function corr(a,b){const n=a.length,ma=sum(a)/n,mb=sum(b)/n;let x=0,y=0,z=0;for(let i=0;i<n;i++){x+=(a[i]-ma)*(b[i]-mb);y+=(a[i]-ma)**2;z+=(b[i]-mb)**2}return x/Math.sqrt(y*z)}
+function compute(){
+  const sysAbr=(sum(TIPOS.map(t=>D.tipo_mes[t].a2020[3]))/sum(TIPOS.map(t=>D.tipo_mes[t].a2019[3]))-1)*100;
+  const abr=TIPOS.map(t=>({t,v:varTipo(t,'4')})).sort((a,b)=>a.v-b.v);
+  const nov=TIPOS.map(t=>({t,v:varTipo(t,'11')})).sort((a,b)=>b.v-a.v);
+  const crec=(sys(2019)/sys(2011)-1)*100;
+  const nuevas=sum(D.lineas.filter(l=>D.nuevas.includes(l.linea)).map(l=>l.serie[8]));
+  const mt=D.tipo_anual.Metro.slice(0,9), mxI=mt.indexOf(Math.max(...mt));
+  const caidaMetro=(mt[8]/mt[mxI]-1)*100;
+  const EXCL=['Línea H','Cuenca 9'];
+  const cls={up:[],flat:[],down:[]};
+  D.lineas.filter(l=>!EXCL.includes(l.linea)&&l.serie[6]>0).forEach(l=>{const g=(l.serie[8]/l.serie[6]-1)*100;(g>=3?cls.up:g<=-3?cls.down:cls.flat).push(l.linea.replace('Línea ','L. ').replace('Tranvía de Ayacucho','Tranvía'))});
+  const sM=seasInfo('Metro'), sC=seasInfo('Metrocable');
+  const r=corr(D.estacionalidad.Metro.idx,D.estacionalidad.Metrocable.idx);
+  const otros=['Metroplús','Buses integrados','Tranvía'].map(seasInfo);
+  const allOct=otros.every(s=>s.pk===9), allEne=TIPOS.every(t=>seasInfo(t).lw===0||t==='Metrocable');
+  return {sysAbr,abr,nov,crec,nuevas,shareNuevas:nuevas/sys(2019)*100,mxY:2011+mxI,mxV:mt[mxI],caidaMetro,cls,sM,sC,r,allOct,allEne};
+}
+let CP;
+function renderCards(){
+  CP=compute(); const x=CP;
+  const lst=a=>a.length?a.join(', '):'ninguna';
+  $('cards').innerHTML=`
+  <article class="card"><span class="eyebrow">Pregunta 1 · Efecto de la pandemia</span>
+    <div class="stat num">${pct(x.sysAbr,0)}</div>
+    <p>Pasajeros del sistema en abril de 2020 frente a abril de 2019. Todos los tipos cayeron entre ${pct(x.abr[x.abr.length-1].v,0).replace('−','−')} (${x.abr[x.abr.length-1].t}) y ${pct(x.abr[0].v,0)} (${x.abr[0].t}).</p>
+    <p>La recuperación fue más rápida en <b>${x.nov[0].t}</b> (${pct(x.nov[0].v,0)} en noviembre) y más lenta en <b>${x.nov[x.nov.length-1].t}</b> (${pct(x.nov[x.nov.length-1].v,0)}).</p>
+    <a href="#q1">Ver gráfico de barras</a></article>
+  <article class="card"><span class="eyebrow">Pregunta 2 · Evolución por línea</span>
+    <div class="stat num">${pct(x.crec,0)}</div>
+    <p>Crecimiento del sistema entre 2011 y 2019. Las líneas nuevas movieron ${MM(x.nuevas)} en 2019, el ${nf0.format(x.shareNuevas)} % del total. El Metro (A y B) tuvo su máximo en ${x.mxY} con ${MM(x.mxV)} y bajó ${pct(x.caidaMetro,1).replace('−','')} hasta 2019.</p>
+    <p class="small muted">De 2017 a 2019. Crecen: ${lst(x.cls.up)}. Estables: ${lst(x.cls.flat)}. Bajan: ${lst(x.cls.down)}.</p>
+    <a href="#q2">Ver evolución y participación</a></article>
+  <article class="card"><span class="eyebrow">Pregunta 3 · Estacionalidad</span>
+    <div class="stat num">${MES[x.sM.pk][0].toUpperCase()+MES[x.sM.pk].slice(1)} alto, ${MES[x.sM.lw]} bajo</div>
+    <p>El Metro tiene su pico en ${MESL[x.sM.pk]} (${pct(x.sM.pv)}) y su mínimo en ${MESL[x.sM.lw]} (${pct(x.sM.lv)}). El Metrocable también sube en ${MESL[x.sC.pk]} (${pct(x.sC.pv)}) pero su mes más bajo es ${MESL[x.sC.lw]}.</p>
+    <p>${x.allOct?'Metroplús, buses integrados y tranvía alcanzan su máximo en octubre. ':''}El patrón se parece pero no es igual: la correlación entre Metro y Metrocable es ${nf2.format(x.r)}.</p>
+    <a href="#q3">Ver estacionalidad</a></article>`;
+}
+function renderTable(){
+  const rows=TIPOS.map(t=>{
+    const T=D.tipo_mes[t], e19=sum(T.a2019), e20=sum(T.a2020);
+    const vs=T.a2020.map((v,i)=>(v/T.a2019[i]-1)*100); const w=vs.indexOf(Math.min(...vs));
+    const ta=D.tipo_anual[t]; const g=(ta[8]/ta[6]-1)*100; const s=seasInfo(t);
+    return {t,e19,e20,v:(e20/e19-1)*100,w,wv:vs[w],nov:vs[10],g,s};
+  });
+  const T19=sum(rows.map(r=>r.e19)),T20=sum(rows.map(r=>r.e20));
+  $('tResumen').innerHTML=`<thead><tr><th rowspan="2">Tipo</th><th colspan="5" style="text-align:center">Pregunta 1 · Pandemia (ene–nov)</th><th>Pregunta 2</th><th colspan="2" style="text-align:center">Pregunta 3 · Estacionalidad</th></tr>
+  <tr><th>2019 (M)</th><th>2020 (M)</th><th>Variación</th><th>Peor mes</th><th>Nov 2020 vs 2019</th><th>Cambio 2017–2019</th><th>Mes más alto</th><th>Mes más bajo</th></tr></thead><tbody>`+
+  rows.map(r=>`<tr><td><b>${r.t}</b></td><td class="num">${M(r.e19)}</td><td class="num">${M(r.e20)}</td><td class="num">${pct(r.v)}</td><td class="num">${MES[r.w]} ${pct(r.wv,0)}</td><td class="num">${pct(r.nov,0)}</td><td class="num">${pct(r.g)}</td><td class="num">${MES[r.s.pk]} ${pct(r.s.pv,0)}</td><td class="num">${MES[r.s.lw]} ${pct(r.s.lv,0)}</td></tr>`).join('')+
+  `</tbody><tfoot><tr><td>Sistema</td><td class="num">${M(T19)}</td><td class="num">${M(T20)}</td><td class="num">${pct((T20/T19-1)*100)}</td><td></td><td></td><td class="num">${pct((sys(2019)/sys(2017)-1)*100)}</td><td></td><td></td></tr></tfoot>`;
+}
+function renderResumen(){
+  const P=PR(), rc=recovery(), x=CP;
+  $('resumen').innerHTML=`
+  <li><b>Pregunta principal.</b> Sin pandemia, la Línea A habría movido unos ${MM(P.total20)} en 2020 y movió ${MM(tot20)}. Se perdieron unos ${MM(P.perdida)} (rango ${M(P.perdida_lo)} a ${M(P.perdida_hi)} M). Comparar solo con 2019 da ${MM(simple)}.</li>
+  <li><b>Recuperación.</b> ${rc.over?'Con el ritmo elegido tardaría más de 36 meses.':`Con ${nf1.format(S.pace)} puntos más cada mes desde el nivel de ${S.start==='dic'?'diciembre':'noviembre'}, la línea volvería a lo esperado en ${rc.n} meses (${mesAnio(rc.n)}). Faltarían otros ${MM(rc.extra)} en el camino.`} Es un escenario: los datos terminan en diciembre de 2020.</li>
+  <li><b>Pregunta 1.</b> Abril fue el peor mes para todos, con el sistema en ${pct(x.sysAbr,0)}. ${x.nov[0].t} se recuperó más rápido y ${x.nov[x.nov.length-1].t} más lento.</li>
+  <li><b>Pregunta 2.</b> El sistema creció ${pct(x.crec,0)} entre 2011 y 2019. Las líneas nuevas ya eran el ${nf0.format(x.shareNuevas)} % del total en 2019 y el Metro llevaba dos años bajando.</li>
+  <li><b>Pregunta 3.</b> Todos los tipos arrancan flojos en enero. El Metro y el Metrocable suben hacia diciembre y los demás tipos alcanzan su máximo en octubre.</li>`;
+}
+
+/* ---------- orquestación ---------- */
+function renderRecoveryDependent(){renderHero();renderStep5();renderResumen();buildMain();}
+function renderModelDependent(){renderHero();renderStep3();renderStep4();renderStep5();renderResumen();buildMain();buildScatter();}
+function buildAllCharts(){buildMain();buildScatter();buildBar();buildLine();buildSeas();buildPie();}
+function renderAll(){renderStep1();renderStep2();renderStep3();renderStep4();renderStep5();renderCards();renderTable();renderHero();renderResumen();buildAllCharts();}
+
+function renderSource(){
+  const n=nf0.format(D.filas||1282), l=D.nlineas||14;
+  $('srcLabel').textContent=S.custom?`Usando tu archivo: ${S.src}`:'Usando el archivo de ejemplo: metro_pasajeros_mensual.csv';
+  $('srcNote').textContent=`Fuente: ${S.custom?S.src:'metro_pasajeros_mensual.csv'} (${n} filas, ${l} líneas, enero 2011 a diciembre 2020). Líneas nuevas: Tranvía de Ayacucho, Línea H, Cuencas 3, 5, 6, 7 y 9 y Línea 2 de buses.`;
+  $('srcNote2').textContent='En los gráficos anuales, 2020* suma enero a noviembre.'+(S.custom?'':' La Línea L (Arví) aparece con cero pasajeros de abril a junio de 2020.');
+  $('btnExample').hidden=!S.custom;
+}
+function loadData(nd,label,custom){
+  D=nd; S.custom=custom; S.src=label; S.start='dic'; S.mes='4'; S.anio='2019';
+  derive();
+  S.pace=Math.max(1,Math.min(12,Math.round(ritmoObs()*2)/2));
+  $('pace').value=S.pace; $('selMes').value='4'; $('selAnio').value='2019';
+  renderSource(); renderAll();
+}
+
+/* ---------- carga de datos ---------- */
+function setStatus(m,k){const e=$('dataStatus');e.className='small '+(k||'');e.textContent=m;}
+const scriptCache={};
+function loadScript(u){return scriptCache[u]||(scriptCache[u]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('No pude cargar el lector de Excel. Guarda la hoja como CSV y súbela de nuevo.'));document.head.appendChild(s);}));}
+function checkCols(rows){
+  if(!rows.length) throw new Error('El archivo no tiene filas.');
+  const have=Object.keys(rows[0]).map(k=>String(k).trim().toLowerCase());
+  const need=['anio','mes','linea','tipo','pasajeros'].filter(c=>!have.includes(c));
+  if(need.length) throw new Error('Faltan estas columnas: '+need.join(', ')+'. Revisa que la primera fila tenga los nombres fecha, anio, mes, linea, tipo y pasajeros.');
+}
+async function handleFile(f){
+  if(!f) return;
+  setStatus('Leyendo '+f.name+'…','');
+  try{
+    let rows;
+    if(/\.(xlsx|xls)$/i.test(f.name)){
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+      const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+      rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:null,raw:true}).map(o=>{const r={};Object.keys(o).forEach(k=>r[String(k).trim().toLowerCase()]=o[k]);return r;});
+    } else rows=MedataData.parseCSV(await f.text());
+    checkCols(rows);
+    const nd=MedataData.build(rows);
+    loadData(nd,f.name,true);
+    setStatus(`Listo: ${nf0.format(nd.filas)} filas y ${nd.nlineas} líneas de ${f.name}. El dashboard ya usa tus datos.`,'ok');
+  }catch(e){setStatus((e&&e.message)||'No pude leer el archivo.','err');}
+}
+function prepareSheetsUrl(v){
+  const st=$('dataStatus'); st.className='small'; st.textContent='';
+  const m=v.match(/^https:\/\/docs\.google\.com\/spreadsheets\/d\/([A-Za-z0-9_-]+)/);
+  if(!m){setStatus('Pega un enlace de Google Sheets, por ejemplo https://docs.google.com/spreadsheets/d/…','err');return;}
+  const g=v.match(/[?#&]gid=(\d+)/);
+  const a=document.createElement('a');
+  a.href='https://docs.google.com/spreadsheets/d/'+m[1]+'/export?format=csv'+(g?'&gid='+g[1]:'');
+  a.target='_blank'; a.rel='noopener noreferrer'; a.textContent='Descarga tu hoja como CSV';
+  st.append('Esta página no puede leer Google Sheets directamente. ',a,', y luego súbela con el botón "Subir archivo CSV o Excel". La hoja debe estar compartida como "Cualquier persona con el enlace".');
+}
+
+function init(){
+  $('selMes').innerHTML=[...Array(11)].map((_,i)=>`<option value="${i+1}">${MESL[i][0].toUpperCase()+MESL[i].slice(1)}</option>`).join('')+'<option value="all">Enero a noviembre</option>';
+  $('selVista').innerHTML='<option value="tipo">Pasajeros por tipo</option><option value="indice">Líneas antiguas (2011 = 100)</option><option value="nuevas">Aporte de líneas nuevas</option>';
+  $('selAnio').innerHTML=[...Array(9)].map((_,i)=>`<option value="${2011+i}">${2011+i}</option>`).join('');
+  $('selMes').addEventListener('change',e=>{S.mes=e.target.value;buildBar();});
+  $('selVista').addEventListener('change',e=>{S.vista=e.target.value;buildLine();});
+  $('selAnio').addEventListener('change',e=>{S.anio=e.target.value;buildPie();});
+  $('pace').addEventListener('input',e=>{S.pace=+e.target.value;renderRecoveryDependent();});
+  document.querySelectorAll('.step-head').forEach(b=>b.addEventListener('click',()=>{
+    const open=b.getAttribute('aria-expanded')==='true';
+    b.setAttribute('aria-expanded',String(!open)); b.parentElement.dataset.open=String(!open);
+    $(b.getAttribute('aria-controls')).hidden=open;
+  }));
+  $('btnFile').addEventListener('click',()=>$('fileIn').click());
+  $('fileIn').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';handleFile(f);});
+  const dz=$('drop');
+  ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.dataset.over='true';}));
+  ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.dataset.over='false';}));
+  dz.addEventListener('drop',e=>handleFile(e.dataTransfer.files[0]));
+  $('urlForm').addEventListener('submit',e=>{e.preventDefault();prepareSheetsUrl($('urlIn').value.trim());});
+  $('btnExample').addEventListener('click',()=>{loadData(D0,'',false);setStatus('Volví al archivo de ejemplo.','ok');});
+  loadData(D0,'',false);
+}
+init();
+const rebuild=()=>{buildAllCharts();};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',rebuild);
+new MutationObserver(rebuild).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();
+</script>
